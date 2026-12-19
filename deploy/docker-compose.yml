@@ -1,0 +1,29 @@
+# Local development infrastructure. The API and workers run on the host (see docs/SETUP.md).
+# Credentials below are DEV ONLY.
+services:
+  postgres:
+    image: postgres:17-alpine
+    command: ["postgres", "-c", "max_connections=200"]
+    environment:
+      POSTGRES_USER: orqo
+      POSTGRES_PASSWORD: orqo_dev_only
+      POSTGRES_DB: orqo
+    ports: ["127.0.0.1:55442:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orqo"]
+      interval: 5s
+      retries: 10
+  redis:
+    image: redis:7-alpine
+    ports: ["127.0.0.1:56379:6379"]
+  minio:            # optional S3-compatible storage (set STORAGE_BACKEND=s3)
+    image: minio/minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: orqo_dev
+      MINIO_ROOT_PASSWORD: orqo_dev_only
+    ports: ["127.0.0.1:59000:9000", "127.0.0.1:59001:9001"]
+    profiles: ["s3"]
+volumes:
+  pgdata:

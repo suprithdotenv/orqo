@@ -1,0 +1,12 @@
+logs/
+.ruff_cache/
+.env
+.venv/
+node_modules/
+dist/
+__pycache__/
+.pytest_cache/
+storage/
+*.log
+loadtest/seed.json
+loadtest/summary.json
